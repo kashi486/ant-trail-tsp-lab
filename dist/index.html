@@ -1,9 +1,399 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>蚁迹 · 旅行商探索实验室</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b10">
+<title>蚁迹 · 旅行商探索实验室</title>
 <style>
-:root{--ink:#203439;--muted:#657b80;--teal:#187c78;--orange:#dc8748;--line:#dce5e5}*{box-sizing:border-box}body{margin:0;background:#f0f5f5;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}header{padding:23px 32px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}h1{font-size:25px;margin:0;font-weight:650;letter-spacing:.03em}header small{color:var(--muted)}main{max-width:1530px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.bar{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.bar h2{font-size:16px;margin:0}.badge{font-size:13px;background:#e7f3ef;color:var(--teal);padding:4px 10px;border-radius:20px}.stage-tabs{display:flex;gap:6px;padding:14px 18px;background:#fafcfc}.stage-tabs button{flex:1}button,select,input,textarea{font:inherit}button{border:1px solid #d4dfdf;background:white;color:var(--ink);padding:8px 12px;border-radius:7px;cursor:pointer}button:hover{border-color:var(--teal);color:var(--teal)}button.active,button.primary{background:var(--teal);border-color:var(--teal);color:white}button:disabled{opacity:.45;cursor:default}#map{display:block;width:100%;height:440px;cursor:crosshair}.legend{display:flex;gap:17px;flex-wrap:wrap;padding:0 20px 12px;color:var(--muted);font-size:13px}.legend i{display:inline-block;width:18px;height:3px;margin:0 6px 3px 0}.controls{padding:15px 20px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:center;flex-wrap:wrap}.controls input[type=range]{flex:1;min-width:100px;accent-color:var(--teal)}.info{padding:14px 20px;background:#f7faf9;color:#52696e;min-height:68px;font-size:14px}aside .body{padding:16px}td input{width:100%;min-width:0;border:0;background:transparent;padding:5px;color:#203439}textarea{width:100%;height:213px;resize:vertical;border:1px solid #cfdcdc;border-radius:8px;padding:10px;font-family:ui-monospace,monospace;line-height:1.55;font-size:14px}label{font-size:14px}small,hint{color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label{display:flex;flex-direction:column;gap:4px}.grid input{width:100%;border:1px solid #cfdddd;border-radius:6px;padding:6px 9px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:17px 20px;gap:14px}.metric label{display:block;color:var(--muted);font-size:13px}.metric strong{display:block;font-size:23px;font-weight:600;margin-top:4px}.chart{grid-column:1}.chart canvas{width:100%;height:200px;display:block}.caption{padding:0 20px 14px;color:var(--muted);font-size:13px}#error{color:#a53f38;font-size:14px;margin-top:8px}#choices{font-size:13px;max-height:160px;overflow:auto;margin-top:10px}#choices table{border-collapse:collapse;width:100%}td,th{text-align:right;padding:4px 6px;border-bottom:1px solid #e8eeee}#route{overflow-wrap:anywhere;font-size:14px;color:var(--muted);padding:0 20px 14px}.exports{padding:15px 20px;display:flex;gap:9px;flex-wrap:wrap}.footer{grid-column:1/-1;color:var(--muted);font-size:13px}#status{max-width:70%;font-size:13px;color:var(--muted)}select{border:1px solid #d4dfdf;border-radius:6px;padding:7px;background:white}@media(max-width:950px){main{grid-template-columns:1fr;padding:12px}aside{grid-row:3}.chart{grid-column:1}header{padding:16px}header small{display:none}#map{height:370px}}
+:root{
+  --bg:#070b10;
+  --surface:rgba(16,23,31,.78);
+  --surface-2:rgba(255,255,255,.025);
+  --line:rgba(255,255,255,.07);
+  --line-2:rgba(255,255,255,.13);
+  --text:#e8eef3;
+  --muted:#8b9bab;
+  --dim:#5b6977;
+  --mint:#38e1a6;
+  --mint-soft:rgba(56,225,166,.12);
+  --amber:#ffb547;
+  --sky:#5ec4ff;
+  --danger:#ff7a7a;
+  --radius:18px;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 520px at 12% -8%,rgba(56,225,166,.09),transparent 62%),
+    radial-gradient(900px 480px at 100% -4%,rgba(94,196,255,.08),transparent 60%),
+    var(--bg);
+}
+button,select,input,textarea{font:inherit;color:inherit}
+::selection{background:rgba(56,225,166,.3)}
+
+/* ---------- header ---------- */
+.top{max-width:1480px;margin:0 auto;padding:28px 28px 8px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(56,225,166,.18),rgba(94,196,255,.08));
+  border:1px solid rgba(56,225,166,.25);box-shadow:0 0 24px rgba(56,225,166,.12),inset 0 1px 0 rgba(255,255,255,.08)}
+h1{margin:0;font-size:20px;font-weight:650;letter-spacing:.04em;display:flex;align-items:baseline;gap:10px}
+h1 em{font-style:normal;font-weight:500;font-size:12px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px;letter-spacing:.02em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:12px;color:var(--muted);
+  border:1px solid var(--line-2);background:rgba(255,255,255,.03)}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.chip b{color:var(--text);font-weight:600;font-family:var(--mono)}
+
+/* ---------- layout ---------- */
+.layout{max-width:1480px;margin:0 auto;padding:20px 28px 28px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 60px -30px rgba(0,0,0,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px}
+.card-head h2{margin:0;font-size:14px;font-weight:600;letter-spacing:.04em}
+.eyebrow{display:block;font:500 10.5px/1 var(--mono);letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin-bottom:6px}
+.divider{height:1px;background:var(--line);margin:0}
+small,.hint{color:var(--dim);font-size:12px;line-height:1.6}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.035);color:var(--text);font-size:13px;transition:.18s ease;white-space:nowrap}
+.btn:hover{border-color:rgba(255,255,255,.24);background:rgba(255,255,255,.07)}
+.btn.primary{background:var(--mint);border-color:var(--mint);color:#04140e;font-weight:600;box-shadow:0 6px 20px -6px rgba(56,225,166,.55)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.btn svg{width:14px;height:14px}
+.icon-btn{width:38px;height:38px;padding:0;border-radius:50%}
+
+/* ---------- stage tabs ---------- */
+.seg{display:flex;padding:4px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line);gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:9px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:8px;transition:.18s}
+.seg button b{font:600 10px var(--mono);color:var(--dim);letter-spacing:.08em}
+.seg button:hover{color:var(--text)}
+.seg button.active{background:rgba(255,255,255,.08);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.3)}
+.seg button.active b{color:var(--mint)}
+.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;text-align:right}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dim);flex:none}
+.status.live::before{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+
+/* ---------- map ---------- */
+.map-wrap{position:relative;margin:0 16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0a1016}
+#map{display:block;width:100%;height:500px;cursor:grab;touch-action:pan-y}
+#map.dragging{cursor:grabbing}
+.map-wrap.picking #map{cursor:crosshair}
+.map-wrap.picking #map.on-city{cursor:pointer}
+.map-wrap.picking{border-color:rgba(56,225,166,.45);box-shadow:0 0 0 3px rgba(56,225,166,.08)}
+.hud{position:absolute;z-index:2}
+.glass{background:rgba(8,13,18,.72);border:1px solid var(--line-2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:12px}
+.hud-tl{top:12px;left:60px;display:flex;gap:8px}
+.pick-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 12px;cursor:pointer;color:var(--text);font-size:13px;transition:.18s}
+.pick-btn:hover{border-color:rgba(255,255,255,.25)}
+.pick-btn svg{width:15px;height:15px;color:var(--mint)}
+.pick-btn[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#04140e;font-weight:600;box-shadow:0 0 24px rgba(56,225,166,.35)}
+.pick-btn[aria-pressed="true"] svg{color:#04140e}
+.readout{top:12px;right:12px;padding:10px 14px;min-width:178px;font-family:var(--mono);font-size:12px}
+.readout .row{display:flex;justify-content:space-between;gap:16px;line-height:1.75}
+.readout .row span{color:var(--dim);letter-spacing:.12em}
+.readout .row b{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
+.readout .sub{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-family:var(--sans);font-size:11.5px;color:var(--muted);line-height:1.6}
+.readout .sub:empty{display:none}
+.readout .sub b{color:var(--mint);font-family:var(--mono);font-weight:500}
+.pickbar{bottom:40px;left:calc(50% + 24px);transform:translateX(-50%) translateY(6px);display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;font-size:12.5px;color:var(--text);
+  opacity:0;pointer-events:none;transition:.22s ease;white-space:nowrap;border-color:rgba(56,225,166,.35)}
+.map-wrap.picking .pickbar{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+.pickbar .btn{height:28px;padding:0 10px;font-size:12px;border-radius:8px}
+.hud-br{right:12px;bottom:40px}
+.hud-br .btn{height:30px;font-size:12px;background:rgba(8,13,18,.72);backdrop-filter:blur(10px)}
+
+.legend{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px 20px 0;color:var(--muted);font-size:12px}
+.legend .k{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+.legend .tip{margin-left:auto;color:var(--dim)}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.switch input{appearance:none;-webkit-appearance:none;width:28px;height:16px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;cursor:pointer;margin:0;transition:.2s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#cfd9e0;transition:.2s}
+.switch input:checked{background:rgba(94,196,255,.55)}
+.switch input:checked::after{left:14px;background:#fff}
+
+/* ---------- transport ---------- */
+.transport{display:flex;align-items:center;gap:10px;padding:16px 20px}
+.play{height:40px;padding:0 20px 0 16px;border-radius:999px}
+.play svg{width:14px;height:14px}
+.track{flex:1;min-width:80px;display:flex;align-items:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;outline:none;cursor:pointer;margin:0;
+  background:linear-gradient(90deg,var(--mint) var(--p,0%),rgba(255,255,255,.1) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(56,225,166,.22),0 2px 6px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(56,225,166,.22)}
+.select{height:34px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.035);padding:0 28px 0 12px;font:500 12px var(--mono);cursor:pointer;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b9bab' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+.select option{background:#0f161e}
+
+/* ---------- metrics ---------- */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.metric{background:#0d141b;padding:16px 20px}
+.metric label{display:block;font-size:12px;color:var(--muted)}
+.metric strong{display:block;margin-top:4px;font:500 26px/1.2 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.metric strong small{font-size:14px;color:var(--dim);letter-spacing:0}
+.metric.best strong{color:var(--mint)}
+.narrative{padding:16px 20px 20px}
+#explain{margin:0;color:#c3ced8;font-size:13.5px}
+#route{margin:10px 0 0;font:12px/1.7 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+#route:empty{display:none}
+#route b{color:var(--dim);font-weight:500;font-family:var(--sans);margin-right:6px}
+
+/* ---------- side cards ---------- */
+.body{padding:0 20px 20px}
+.table-box{position:relative;max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2)}
+.table-box table{width:100%;border-collapse:collapse;table-layout:fixed;font-family:var(--mono);font-size:12.5px}
+.table-box th{position:sticky;top:0;z-index:1;background:#0f171f;color:var(--dim);font:500 10.5px var(--mono);letter-spacing:.14em;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.table-box th:first-child{width:62px}.table-box th:last-child{width:36px}
+.table-box td{padding:0;border-bottom:1px solid rgba(255,255,255,.04)}
+.table-box tr:last-child td{border-bottom:0}
+.table-box td input{width:100%;border:0;background:transparent;padding:8px 10px;outline:none;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.table-box td input::-webkit-inner-spin-button,.table-box td input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.table-box td input:focus{background:rgba(56,225,166,.07);box-shadow:inset 2px 0 0 var(--mint)}
+.table-box td:first-child input{color:var(--mint)}
+.table-box tbody tr{transition:background .6s ease}
+.table-box tbody tr:hover{background:rgba(255,255,255,.025)}
+.table-box tr.sel{background:rgba(56,225,166,.06)}
+.table-box tr.flash{background:rgba(56,225,166,.22);transition:none}
+.del{width:100%;height:32px;border:0;background:transparent;color:var(--dim);cursor:pointer;font-size:15px;border-radius:6px}
+.del:hover{color:var(--danger)}
+.empty{padding:26px 16px;text-align:center;color:var(--dim);font-size:12.5px;line-height:1.7}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--muted);font-size:12.5px;list-style:none;display:flex;align-items:center;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:.2s;margin-right:2px}
+details[open] summary::before{transform:rotate(45deg)}
+summary:hover{color:var(--text)}
+textarea{width:100%;height:180px;margin-top:10px;resize:vertical;border:1px solid var(--line-2);border-radius:10px;padding:12px;background:rgba(0,0,0,.25);
+  font:12.5px/1.6 var(--mono);outline:none}
+textarea:focus,.field input:focus{border-color:rgba(56,225,166,.5);box-shadow:0 0 0 3px rgba(56,225,166,.1)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+#error{color:var(--danger);font-size:12.5px;min-height:0}
+#error:empty{display:none}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+.field i{font-style:normal;font-family:var(--mono);color:var(--dim);margin-left:4px}
+.field input{width:100%;height:36px;border:1px solid var(--line-2);border-radius:10px;padding:0 12px;background:rgba(0,0,0,.22);font:500 13px var(--mono);outline:none;transition:.15s}
+.params .wide{grid-column:1/-1}
+#newrun{width:100%;margin-top:16px;height:40px}
+
+#choices table{width:100%;border-collapse:collapse;font:12px var(--mono)}
+#choices th{color:var(--dim);font:500 10.5px var(--mono);letter-spacing:.12em;text-align:left;padding:6px 0;border-bottom:1px solid var(--line)}
+#choices td{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);color:var(--muted)}
+#choices td:first-child{color:var(--text);width:52px}
+#choices td:nth-child(2){width:70px}
+#choices tr.chosen td{color:var(--amber)}
+.pbar{position:relative;height:18px;border-radius:5px;background:rgba(255,255,255,.04);overflow:hidden}
+.pbar i{position:absolute;inset:0 auto 0 0;background:rgba(94,196,255,.22);border-radius:5px}
+tr.chosen .pbar i{background:rgba(255,181,71,.35)}
+.pbar span{position:relative;padding-left:8px;line-height:18px;font-size:11px}
+.choices-title{font-size:12.5px;color:var(--text);margin-bottom:8px}
+.choices-title b{color:var(--amber);font-family:var(--mono)}
+
+/* ---------- chart ---------- */
+.chart-legend{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.chart-legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+#chart{display:block;width:100%;height:220px}
+.chart-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px 18px;border-top:1px solid var(--line)}
+.exports{display:flex;gap:8px;flex-wrap:wrap}
+
+footer{max-width:1480px;margin:0 auto;padding:0 28px 40px;color:var(--dim);font-size:12px}
+
+@media(max-width:1080px){
+  .layout{grid-template-columns:1fr;padding:16px}
+  .top{padding:20px 16px 4px}
+  footer{padding:0 16px 32px}
+}
+@media(max-width:640px){
+  .top{flex-direction:column;align-items:flex-start}
+  .card-head{flex-direction:column;align-items:stretch}
+  .seg button{flex:1;justify-content:center;padding:7px 6px;font-size:12px}
+  .seg button b{display:none}
+  .status{text-align:left}
+  .map-wrap{margin:0 10px}
+  #map{height:380px}
+  .hud-tl{left:54px}
+  .readout{min-width:0;padding:8px 10px}
+  .pickbar{padding:5px}
+  .pickbar span{display:none}
+  .readout .sub{display:none}
+  .readout{min-width:0;padding:6px 10px;font-size:11px}
+  .readout .row{gap:10px}
+  .legend .tip{display:none}
+  .transport{flex-wrap:wrap}
+  .track{order:5;flex:1 1 100%}
+  .metric{padding:12px 14px}
+  .metric strong{font-size:19px}
+}
 </style>
-<header><div><h1>蚁迹 <span style="font-weight:350;color:#7c9295">/</span> 旅行商探索实验室</h1><small>ANT COLONY OPTIMIZATION · 城市之间，一条更短的路</small></div><span class="badge">基础蚁群 · Ant System</span></header>
-<main><section class="panel"><div class="bar"><h2>路线探索</h2><span id="status">载入题目坐标，开始一次探索</span></div><div class="stage-tabs"><button data-stage="0" class="active">单只蚂蚁构造</button><button data-stage="1">多轮蚁群搜索</button><button data-stage="2">最终路线巡游</button></div><canvas id="map"></canvas><div class="legend"><span><i style="background:#dc8748"></i>正在行走</span><span><i style="background:#70a8c8"></i>信息素</span><span><i style="background:#187c78"></i>历史最佳路线</span><label><input type="checkbox" id="pheromone" checked>信息素可见</label></div><div class="controls"><button id="play" class="primary">开始探索</button><button id="step">下一步</button><button id="restart">回到开头</button><label>速度 <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="3">3×</option><option value="8">8×</option></select></label><input aria-label="播放进度" id="progress" type="range" min="0" max="1000" value="0"></div><div class="metrics"><div class="metric"><label>当前迭代</label><strong id="iteration">—</strong></div><div class="metric"><label id="cost-label">已走距离</label><strong id="cost">—</strong></div><div class="metric"><label>历史最佳距离</label><strong id="best">—</strong></div></div><div id="route"></div><div id="explain" class="info">城市坐标保持固定。移动点表示蚂蚁，蓝色线条表示信息素，绿色闭合线表示已找到的最佳路线。</div><div class="exports"><button id="png">保存当前画面 PNG</button><button id="gif">导出三阶段 GIF</button><button id="json">导出搜索记录 JSON</button></div></section>
-<aside class="panel"><div class="bar"><h2>坐标与参数</h2><span class="badge" id="count">14 个城市</span></div><div class="body"><label for="coords">城市编号　X坐标　Y坐标</label><div id="citytable" style="max-height:235px;overflow:auto;margin:8px 0;border:1px solid #dce5e5;border-radius:7px"></div><details><summary style="cursor:pointer;color:#187c78">批量粘贴 / 编辑文本</summary><textarea id="coords" spellcheck="false" aria-label="批量输入城市坐标"></textarea></details><small>可从 Excel 粘贴三列，或逐行编辑；支持空格、制表符、逗号分隔。</small><div class="actions"><button id="apply" class="primary">应用坐标</button><button id="defaults">恢复题目坐标</button><button id="clear">清空输入</button></div><div id="error" role="alert"></div><hr style="border:0;border-top:1px solid #e4ecec;margin:18px 0"><div class="grid"><label>蚂蚁数量<input id="ants" type="number" value="20" min="1" max="80"></label><label>迭代次数<input id="iterations" type="number" value="80" min="1" max="300"></label><label>信息素权重 α<input id="alpha" type="number" value="1" min="0" max="8" step="0.1"></label><label>距离权重 β<input id="beta" type="number" value="3" min="0" max="10" step="0.1"></label><label>挥发比例 ρ<input id="rho" type="number" value="0.5" min="0.01" max="0.99" step="0.01"></label><label>信息素增量 Q<input id="q" type="number" value="100" min="0.01" max="10000"></label><label>随机种子<input id="seed" type="number" value="3" min="0" max="4294967295"></label></div><div class="actions"><button id="newrun">按当前参数重新计算</button></div><small>修改坐标或参数后重新计算。播放速度不影响搜索结果。距离为坐标单位下的欧氏距离，包含返回起点。</small><div id="choices"></div></div></aside>
-<section class="panel chart"><div class="bar"><h2>路线长度 · 随搜索逐轮更新</h2><small>绿色：历史最佳　灰色：本轮最佳</small></div><canvas id="chart"></canvas><div class="caption">历史最佳距离不会上升，本轮最佳可能波动。最终找到的路线不自动等于全局最优解。</div></section><div class="footer">14城市题目数据 · 白底实验演示 · 所有动画均回放同一次、同一种子的真实搜索记录；动画插值不参与路径选择或计时。</div></main>
-<script src="engine.js"></script><script src="app.js"></script></html>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 18 L9 7 L15 15 L20 5" stroke="#38e1a6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="18" r="2" fill="#e8eef3"/><circle cx="9" cy="7" r="2" fill="#e8eef3"/><circle cx="15" cy="15" r="2" fill="#e8eef3"/><circle cx="20" cy="5" r="2.4" fill="#ffb547"/></svg>
+    </div>
+    <div>
+      <h1>蚁迹 <em>Ant Trail Lab</em></h1>
+      <p>旅行商问题 · 蚁群优化算法可视化实验室</p>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip"><i class="dot"></i>Ant System · 基础蚁群</span>
+    <span class="chip" id="count">14 个城市</span>
+  </div>
+</header>
+
+<main class="layout">
+  <div class="col">
+    <section class="card">
+      <div class="card-head">
+        <div class="seg" role="tablist" aria-label="播放阶段">
+          <button data-stage="0" class="active"><b>01</b>单只蚂蚁构造</button>
+          <button data-stage="1"><b>02</b>多轮蚁群搜索</button>
+          <button data-stage="2"><b>03</b>最终路线巡游</button>
+        </div>
+        <span id="status" class="status">载入题目坐标，开始一次探索</span>
+      </div>
+
+      <div class="map-wrap" id="mapwrap">
+        <canvas id="map" aria-label="城市与路线画布"></canvas>
+        <div class="hud hud-tl">
+          <button id="pick" class="pick-btn glass" aria-pressed="false" title="在画布上点击添加城市">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg>
+            <span id="picklabel">取点模式</span>
+          </button>
+        </div>
+        <div class="hud readout glass" aria-live="polite">
+          <div class="row"><span>X</span><b id="hx">—</b></div>
+          <div class="row"><span>Y</span><b id="hy">—</b></div>
+          <div class="sub" id="hsub"></div>
+        </div>
+        <div class="hud pickbar glass" id="pickbar">
+          <span>点击空白处添加城市 · 点击已有城市删除</span>
+          <button class="btn ghost" id="pickclear">清空画布</button>
+          <button class="btn primary" id="pickdone">完成</button>
+        </div>
+        <div class="hud hud-br"><button class="btn" id="resetview" hidden>复位视图</button></div>
+      </div>
+
+      <div class="legend">
+        <span class="k"><i style="background:#ffb547;box-shadow:0 0 8px #ffb547"></i>正在行走</span>
+        <span class="k"><i style="background:#5ec4ff"></i>信息素</span>
+        <span class="k"><i style="background:#38e1a6;box-shadow:0 0 8px #38e1a6"></i>历史最佳路线</span>
+        <label class="switch"><input type="checkbox" id="pheromone" checked>显示信息素</label>
+        <span class="tip">滚轮缩放 · 拖动平移</span>
+      </div>
+
+      <div class="transport">
+        <button id="play" class="btn primary play">
+          <svg id="playicon" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.8v10.4a.6.6 0 0 0 .9.5l8.4-5.2a.6.6 0 0 0 0-1L3.9 1.3a.6.6 0 0 0-.9.5z"/></svg>
+          <span id="playlabel">开始探索</span>
+        </button>
+        <button id="step" class="btn icon-btn" title="下一步" aria-label="下一步">
+          <svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 2.2v9.6a.5.5 0 0 0 .8.4l7-4.8a.5.5 0 0 0 0-.8l-7-4.8a.5.5 0 0 0-.8.4z"/><rect x="10.5" y="2" width="1.6" height="10" rx=".6"/></svg>
+        </button>
+        <button id="restart" class="btn icon-btn" title="回到开头" aria-label="回到开头">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg>
+        </button>
+        <div class="track"><input aria-label="播放进度" id="progress" type="range" min="0" max="1000" value="0"></div>
+        <select id="speed" class="select" aria-label="播放速度">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="3">3×</option><option value="8">8×</option>
+        </select>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><label>当前迭代</label><strong id="iteration">—</strong></div>
+        <div class="metric"><label id="cost-label">已走距离</label><strong id="cost">—</strong></div>
+        <div class="metric best"><label>历史最佳距离</label><strong id="best">—</strong></div>
+      </div>
+      <div class="narrative">
+        <p id="explain">城市坐标保持固定。移动点表示蚂蚁，蓝色线条表示信息素，绿色闭合线表示已找到的最佳路线。</p>
+        <p id="route"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div><span class="eyebrow">Convergence</span><h2>路线长度 · 随搜索逐轮更新</h2></div>
+        <div class="chart-legend"><span><i style="background:#38e1a6"></i>历史最佳</span><span><i style="background:#56636f"></i>本轮最佳</span></div>
+      </div>
+      <canvas id="chart"></canvas>
+      <div class="chart-foot">
+        <small>历史最佳不会上升，本轮最佳可能波动；最终路线不一定等于全局最优解。</small>
+        <div class="exports">
+          <button class="btn" id="png">导出 PNG</button>
+          <button class="btn" id="gif">导出三阶段 GIF</button>
+          <button class="btn" id="json">导出 JSON</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="col">
+    <section class="card">
+      <div class="card-head">
+        <div><span class="eyebrow">Cities</span><h2>城市坐标</h2></div>
+        <span class="chip"><b id="count2">14</b>/ 50</span>
+      </div>
+      <div class="body">
+        <div id="citytable" class="table-box"></div>
+        <details>
+          <summary>批量粘贴 / 文本编辑</summary>
+          <textarea id="coords" spellcheck="false" aria-label="批量输入城市坐标"></textarea>
+          <small>三列：编号、X、Y。支持从 Excel 粘贴，空格 / 制表符 / 逗号分隔。</small>
+        </details>
+        <div class="actions">
+          <button id="apply" class="btn">应用文本</button>
+          <button id="defaults" class="btn">恢复题目坐标</button>
+          <button id="clear" class="btn ghost">清空并取点</button>
+        </div>
+        <div id="error" role="alert"></div>
+        <small>提示：开启画布左上角的「取点模式」，直接在图上点击即可添加城市，坐标自动写入此表。</small>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><span class="eyebrow">Parameters</span><h2>算法参数</h2></div></div>
+      <div class="body">
+        <div class="params">
+          <label class="field"><span>蚂蚁数量</span><input id="ants" type="number" value="20" min="1" max="80"></label>
+          <label class="field"><span>迭代次数</span><input id="iterations" type="number" value="80" min="1" max="300"></label>
+          <label class="field"><span>信息素权重<i>α</i></span><input id="alpha" type="number" value="1" min="0" max="8" step="0.1"></label>
+          <label class="field"><span>距离权重<i>β</i></span><input id="beta" type="number" value="3" min="0" max="10" step="0.1"></label>
+          <label class="field"><span>挥发比例<i>ρ</i></span><input id="rho" type="number" value="0.5" min="0.01" max="0.99" step="0.01"></label>
+          <label class="field"><span>信息素增量<i>Q</i></span><input id="q" type="number" value="100" min="0.01" max="10000"></label>
+          <label class="field wide"><span>随机种子</span><input id="seed" type="number" value="3" min="0" max="4294967295"></label>
+        </div>
+        <button id="newrun" class="btn primary">按当前参数重新计算</button>
+        <p class="hint" style="margin:12px 0 0">播放速度不影响搜索结果。距离为欧氏距离，包含返回起点。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><span class="eyebrow">Transition</span><h2>下一步选择概率</h2></div></div>
+      <div class="body"><div id="choices"></div></div>
+    </section>
+  </aside>
+</main>
+<footer>所有动画均回放同一次、同一种子的真实搜索记录；动画插值不参与路径选择或计时。</footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
