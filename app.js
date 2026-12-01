@@ -3,11 +3,11 @@ const $ = id => document.getElementById(id);
 
 /* ---------- theme & constants ---------- */
 const C = {
-  bg: '#0a1016', grid: 'rgba(150,180,200,.055)', frame: 'rgba(150,180,200,.14)', tick: 'rgba(160,185,200,.5)',
-  city: '#eef4f8', label: '#c3d1db', ant: '#ffb547', best: '#38e1a6', pher: '94,196,255',
-  cross: 'rgba(200,220,235,.22)', danger: '#ff7a7a'
+  bg: '#ffffff', grid: '#f2f2f5', frame: '#d2d2d7', tick: '#86868b',
+  city: '#1d1d1f', label: '#1d1d1f', ant: '#ff9500', best: '#0071e3', pher: '175,82,222',
+  cross: 'rgba(0,0,0,.16)', danger: '#ff3b30'
 };
-const SANS = '-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+const SANS = '"SF Pro Text",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
 const MONO = '"SF Mono",ui-monospace,Menlo,Consolas,monospace';
 const STAGES = ['单只蚂蚁构造', '多轮蚁群搜索', '最终路线巡游'];
 const GL = 48, GB = 28;           // left / bottom gutters reserved for axis labels
@@ -200,7 +200,7 @@ function dot(ctx, x, y, r, color, glow = 0) {
 function marker(ctx, pts, route, progress, r = 5) {
   const n = route.length, at = Math.min(progress, n - 1e-5), i = Math.floor(at), f = at - i, a = pts[route[i]], b = pts[route[(i + 1) % n]];
   const x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
-  dot(ctx, x, y, r * 2.2, 'rgba(255,181,71,.12)'); dot(ctx, x, y, r, C.ant, 14);
+  dot(ctx, x, y, r * 2.2, 'rgba(255,149,0,.16)'); dot(ctx, x, y, r, C.ant); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
 }
 function drawGrid(ctx, v) {
   const [x0, y1] = v.toW(GL, 0), [x1, y0] = v.toW(v.w, v.ph), step = nice(90 / v.scale), d = clamp(-Math.floor(Math.log10(step) + 1e-9), 0, 8);
@@ -221,8 +221,6 @@ function drawGrid(ctx, v) {
 function renderMap(ctx, w, h, clean = false) {
   const v = view(w, h), pts = cities.map(r => v.toS(r[1], r[2])), s = state(), n = cities.length;
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
-  const g = ctx.createRadialGradient(GL + v.pw / 2, v.ph / 2, 0, GL + v.pw / 2, v.ph / 2, Math.max(w, h) * .7);
-  g.addColorStop(0, 'rgba(56,225,166,.05)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   drawGrid(ctx, v);
   ctx.save(); ctx.beginPath(); ctx.rect(GL + 1, 0, v.pw, v.ph); ctx.clip();
 
@@ -230,19 +228,19 @@ function renderMap(ctx, w, h, clean = false) {
     const tau = s.tau || cities.map(() => cities.map(() => 1)), max = Math.max(...tau.flat());
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
       const t = tau[i][j] / max; if (t < .025) continue;
-      stroke(ctx, pts, [i, j], `rgba(${C.pher},${.04 + .4 * t})`, .3 + 2.2 * t, false);
+      stroke(ctx, pts, [i, j], `rgba(${C.pher},${.05 + .45 * t})`, .3 + 2.2 * t, false);
     }
   }
   if (s) {
     if (stage === 0) {
       const k = Math.min(Math.floor(pos), n - 1), a = s.route[k], b = s.route[(k + 1) % n], f = pos - k;
       const end = [pts[a][0] + (pts[b][0] - pts[a][0]) * f, pts[a][1] + (pts[b][1] - pts[a][1]) * f];
-      stroke(ctx, pts, s.route.slice(0, k + 1), C.ant, 2.4, false, 10);
-      ctx.beginPath(); ctx.moveTo(...pts[a]); ctx.lineTo(...end); ctx.strokeStyle = C.ant; ctx.shadowColor = C.ant; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
+      stroke(ctx, pts, s.route.slice(0, k + 1), C.ant, 2.6, false);
+      ctx.beginPath(); ctx.moveTo(...pts[a]); ctx.lineTo(...end); ctx.strokeStyle = C.ant; ctx.lineWidth = 2.6; ctx.stroke();
       marker(ctx, pts, s.route, pos);
     } else {
-      stroke(ctx, pts, s.best.route, C.best, 2.4, true, 14);
-      if (stage === 1) for (const a of s.ants) { stroke(ctx, pts, a.route, 'rgba(255,181,71,.05)', .8); marker(ctx, pts, a.route, s.f * n, 3); }
+      stroke(ctx, pts, s.best.route, C.best, 2.8, true);
+      if (stage === 1) for (const a of s.ants) { stroke(ctx, pts, a.route, 'rgba(255,149,0,.045)', .8); marker(ctx, pts, a.route, s.f * n, 3); }
       else marker(ctx, pts, s.best.route, pos);
     }
   }
@@ -254,10 +252,10 @@ function renderMap(ctx, w, h, clean = false) {
   }
   pts.forEach(([x, y], i) => {
     const isSel = !clean && i === selected, isNew = !clean && picking && lastPick && cities[i][0] === lastPick[0];
-    dot(ctx, x, y, 7.5, 'rgba(255,255,255,.06)');
+    dot(ctx, x, y, 6.5, '#fff');
     if (isSel || isNew) { ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.strokeStyle = C.best; ctx.lineWidth = 1.5; ctx.stroke(); }
     if (picking && i === hit) { ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.strokeStyle = C.danger; ctx.lineWidth = 1.5; ctx.stroke(); }
-    dot(ctx, x, y, 3.8, C.city, 6);
+    dot(ctx, x, y, 4, C.city);
     const near = pts.findIndex((p, j) => j !== i && Math.hypot(p[0] - x, p[1] - y) < 19), dy = near >= 0 ? (i < near ? -13 : 20) : -13;
     ctx.fillStyle = C.label; ctx.font = '600 11px ' + SANS; ctx.textAlign = 'center';
     ctx.fillText(cities[i][0], x + (near >= 0 ? 11 : 0), y + dy);
@@ -270,13 +268,13 @@ function renderMap(ctx, w, h, clean = false) {
     dot(ctx, hv.x, hv.y, 1.8, C.best);
     ctx.font = '11px ' + MONO; const tw = ctx.measureText(label).width + 14;
     let lx = hv.x + 12, ly = hv.y - 30; if (lx + tw > v.w - 4) lx = hv.x - 12 - tw; if (ly < 4) ly = hv.y + 12;
-    ctx.fillStyle = 'rgba(8,13,18,.85)'; ctx.strokeStyle = 'rgba(56,225,166,.5)'; ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.strokeStyle = 'rgba(0,113,227,.35)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, tw, 20, 6) : ctx.rect(lx, ly, tw, 20); ctx.fill(); ctx.stroke();
     ctx.fillStyle = C.best; ctx.fillText(label, lx + 7, ly + 14);
   }
   ctx.restore();
   if (!n && !clean) {
-    ctx.fillStyle = 'rgba(200,215,225,.4)'; ctx.font = '13px ' + SANS; ctx.textAlign = 'center';
+    ctx.fillStyle = '#86868b'; ctx.font = '14px ' + SANS; ctx.textAlign = 'center';
     ctx.fillText(picking ? '在画布任意位置点击，添加第一个城市' : '暂无城市 · 开启取点模式或粘贴坐标', GL + v.pw / 2, v.ph / 2); ctx.textAlign = 'left';
   }
 }
@@ -302,7 +300,7 @@ function info() {
     $('choices').innerHTML = '<p class="hint" style="margin:0">开始探索后，在「单只蚂蚁构造」阶段这里会显示每一步候选城市的距离与选择概率。</p>';
     $('explain').textContent = picking
       ? '取点模式：点击画布空白处添加城市，点击已有城市将其删除。视图已锁定，坐标按当前比例自动取整；完成后会重新适配视图。'
-      : '城市坐标保持固定。移动点表示蚂蚁，蓝色线条表示信息素，绿色闭合线表示已找到的最佳路线。';
+      : '城市坐标保持固定。移动点表示蚂蚁，紫色线条表示信息素，蓝色闭合线表示已找到的最佳路线。';
     return;
   }
   const n = cities.length, route = stage === 0 ? s.route : s.best.route;
@@ -326,14 +324,14 @@ function info() {
     $('cost').textContent = s.local.toFixed(4);
     $('route').innerHTML = '<b>历史最佳</b>' + [...route, route[0]].map(i => cities[i][0]).join(' → ');
     $('explain').textContent = stage === 1
-      ? '每只蚂蚁构造一条完整路线。该轮结束后统一挥发信息素，并按路线长度增加信息素；绿线为截至本轮的历史最佳。'
+      ? '每只蚂蚁构造一条完整路线。该轮结束后统一挥发信息素，并按路线长度增加信息素；蓝线为截至本轮的历史最佳。'
       : '搜索结束：' + run.stopReason + '。亮点沿最终找到的路线巡游；播放时间不代表算法耗时。';
     $('choices').innerHTML = '<p class="hint" style="margin:0">切换到「单只蚂蚁构造」阶段，可查看每一步的选择概率。</p>';
   }
 }
 function drawChart() {
   const [c, w, h] = setup(chart); c.clearRect(0, 0, w, h);
-  if (!run) { c.fillStyle = '#5b6977'; c.font = '13px ' + SANS; c.textAlign = 'center'; c.fillText('完成计算后，曲线将随动画进度绘制', w / 2, h / 2); return; }
+  if (!run) { c.fillStyle = '#86868b'; c.font = '14px ' + SANS; c.textAlign = 'center'; c.fillText('完成计算后，曲线将随动画进度绘制', w / 2, h / 2); return; }
   const n = stage === 0 ? 0 : stage === 2 ? run.rounds.length : Math.min(run.rounds.length, Math.floor(pos) + 1), rs = run.rounds.slice(0, n);
   const min = Math.min(...run.rounds.map(r => r.best.length)) * .97, max = Math.max(...run.rounds.map(r => r.local)) * 1.03;
   const L = 64, R = 24, T = 16, B = 30;
@@ -341,20 +339,20 @@ function drawChart() {
   c.font = '10.5px ' + MONO; c.lineWidth = 1;
   for (let k = 0; k < 4; k++) {
     const val = min + (max - min) * k / 3, y = py(val);
-    c.strokeStyle = 'rgba(150,180,200,.07)'; line(c, L, y, w - R, y);
-    c.fillStyle = '#5b6977'; c.textAlign = 'right'; c.fillText(val.toFixed(1), L - 10, y + 3);
+    c.strokeStyle = '#e3e3e8'; line(c, L, y, w - R, y);
+    c.fillStyle = '#86868b'; c.textAlign = 'right'; c.fillText(val.toFixed(1), L - 10, y + 3);
   }
   c.textAlign = 'left'; c.fillText('1', L, h - 10); c.textAlign = 'right'; c.fillText('迭代 ' + run.rounds.length, w - R, h - 10); c.textAlign = 'left';
   if (!rs.length) return;
   c.beginPath(); rs.forEach((r, i) => i ? c.lineTo(px(i), py(r.local)) : c.moveTo(px(i), py(r.local)));
-  c.strokeStyle = 'rgba(160,180,195,.35)'; c.lineWidth = 1; c.stroke();
+  c.strokeStyle = '#c7c7cc'; c.lineWidth = 1.2; c.stroke();
   c.beginPath(); rs.forEach((r, i) => i ? c.lineTo(px(i), py(r.best.length)) : c.moveTo(px(i), py(r.best.length)));
   const path = new Path2D(); rs.forEach((r, i) => i ? path.lineTo(px(i), py(r.best.length)) : path.moveTo(px(i), py(r.best.length)));
   path.lineTo(px(rs.length - 1), h - B); path.lineTo(px(0), h - B); path.closePath();
-  const g = c.createLinearGradient(0, T, 0, h - B); g.addColorStop(0, 'rgba(56,225,166,.22)'); g.addColorStop(1, 'rgba(56,225,166,0)');
+  const g = c.createLinearGradient(0, T, 0, h - B); g.addColorStop(0, 'rgba(0,113,227,.18)'); g.addColorStop(1, 'rgba(0,113,227,0)');
   c.fillStyle = g; c.fill(path);
-  c.strokeStyle = C.best; c.lineWidth = 2; c.shadowColor = C.best; c.shadowBlur = 8; c.stroke(); c.shadowBlur = 0;
-  const lr = rs.at(-1); dot(c, px(rs.length - 1), py(lr.best.length), 3.5, C.best, 10);
+  c.strokeStyle = C.best; c.lineWidth = 2.5; c.stroke();
+  const lr = rs.at(-1); dot(c, px(rs.length - 1), py(lr.best.length), 4.5, C.best); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
 }
 function draw() { drawMap(); info(); drawChart(); }
 
@@ -476,7 +474,7 @@ $('gif').onclick = async () => {
       stage = s;
       for (let k = 0; k < steps; k++) {
         pos = k / (steps - 1) * duration(); renderMap(ctx, W, H, true);
-        ctx.fillStyle = '#e8eef3'; ctx.font = '600 13px ' + SANS;
+        ctx.fillStyle = '#1d1d1f'; ctx.font = '600 13px ' + SANS;
         ctx.fillText(STAGES[stage] + (stage === 1 ? ' · 第 ' + Math.min(run.rounds.length, Math.floor(pos) + 1) + ' 轮' : ''), GL + 12, 22);
         frames.push(ctx.getImageData(0, 0, W, H).data);
         if (k % 5 === 0) { setStatus(`生成 GIF · ${frames.length}/74 帧`, true); await new Promise(r => setTimeout(r, 0)); }
@@ -487,6 +485,11 @@ $('gif').onclick = async () => {
   } catch (e) { showError(e); }
   finally { [stage, pos, zoom, pan] = old; busy = false; document.querySelectorAll('button').forEach(b => b.disabled = false); sync(); draw(); }
 };
+
+/* ---------- hero shortcuts ---------- */
+function startFromHero() { $('lab').scrollIntoView({ behavior: 'smooth' }); if (!run) calculate(); else if (!playing) { playing = true; sync(); } }
+$('herostart').onclick = startFromHero;
+$('navstart').onclick = startFromHero;
 
 /* ---------- loop ---------- */
 window.addEventListener('resize', draw);
